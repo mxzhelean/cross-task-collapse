@@ -159,6 +159,13 @@ ENV/
 env.bak/
 venv.bak/
 
+# Logs
+logs/*
+
+# VS Code
+.vscode/
+*.code-workspace
+
 # Conda environments
 conda-meta/
 
@@ -221,3 +228,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local data
+data/*
+
+# Exception for sample/ in data/*
+!data/scored
+!data/vocab
+
+# Other files
+*.pdf
+ops_pipeline.md

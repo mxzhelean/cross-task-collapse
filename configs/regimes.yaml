@@ -1,0 +1,74 @@
+# Regime and Task Prompt Templates for Gemini 3.5 Flash-Lite Attractor Dynamics
+# Strictly aligned with audited BPE token boundaries (no trailing spaces on prompts).
+
+output_dir: "data/prompts"
+
+tasks:
+  T1_bridge:
+    name: "1-Hop Bridge Selection"
+    description: "Select one valid next-step bridge node B reachable from root A."
+    symbolic_instruction: "Given a directed graph [u>v, ...], output one valid next node B reachable from the query root A in the exact format A>B."
+    nl_instruction: "Given a list of directed connections, state one valid next node reachable from the starting node."
+
+  T2_path:
+    name: "2-Hop Path Completion"
+    description: "Complete one valid two-step directed path A -> B -> C from root A."
+    symbolic_instruction: "Given a directed graph [u>v, ...], output one valid two-step directed path A>B>C starting from the query root A."
+    nl_instruction: "Given a list of directed connections, complete one valid two-step path starting from the given node."
+
+regimes:
+  synthetic_nonce_1tok:
+    regime_family: "synthetic"
+    source_dataset: "nonce_1tok"
+    token_bucket: "1_tok"
+    format_style: "symbolic"
+    edge_sep: ", "
+    arrow: ">"
+    graph_open: "["
+    graph_close: "]"
+    query_arrow: " => "
+
+  synthetic_nonce_2tok:
+    regime_family: "synthetic"
+    source_dataset: "nonce_2tok"
+    token_bucket: "2_tok"
+    format_style: "symbolic"
+    edge_sep: ", "
+    arrow: ">"
+    graph_open: "["
+    graph_close: "]"
+    query_arrow: " => "
+
+  semi_synthetic_2tok:
+    regime_family: "semi_synthetic"
+    source_dataset: "entities_2tok"
+    token_bucket: "2_tok"
+    format_style: "symbolic"
+    edge_sep: ", "
+    arrow: ">"
+    graph_open: "["
+    graph_close: "]"
+    query_arrow: " => "
+
+  semi_synthetic_3tok:
+    regime_family: "semi_synthetic"
+    source_dataset: "entities_3tok"
+    token_bucket: "3_tok"
+    format_style: "symbolic"
+    edge_sep: ", "
+    arrow: ">"
+    graph_open: "["
+    graph_close: "]"
+    query_arrow: " => "
+
+  natural_language_2tok:
+    regime_family: "natural_language"
+    source_dataset: "entities_2tok"
+    token_bucket: "2_tok"
+    format_style: "natural_language"
+
+  natural_language_3tok:
+    regime_family: "natural_language"
+    source_dataset: "entities_3tok"
+    token_bucket: "3_tok"
+    format_style: "natural_language"

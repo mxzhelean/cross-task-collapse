@@ -1,0 +1,31 @@
+# ==============================================================================
+# Model & Stateless API Protocol Configuration
+# ==============================================================================
+
+active_model: "gemini35_flash_lite"
+
+stateless_protocol:
+  system_instruction: null          # 剥离任何系统提示词先验
+  tools: []                         # 禁用外部工具调用
+  grounding: false                  # 禁用联网搜索，隔离纯参数化权重
+  stateless_session: true           # 每次推理均为独立单轮请求，零历史缓存
+  timeout_sec: 120
+  max_retries: 4
+  backoff_base_sec: 2.0
+
+models:
+  gemini35_flash_lite:
+    provider: "google"
+    display_name: "Gemini 3.5 Flash Lite"
+    model_id: "gemini-3.5-flash-lite"
+    api_key_env: "GEMINI_API_KEY"
+    eval_params:
+      temperature: 0.0
+      top_p: 1.0
+      max_output_tokens: 64         # 仅需捕获路径续写，防止冗余输出
+      response_logprobs: true       # 请求返回生成位 logprobs（用于分叉位交叉验证）
+      logprobs: 20                  # 返回 Top-20 候选 token 概率
+    tokenizer_audit:
+      max_workers: 4                # count_tokens 并发线程数
+      batch_sleep_sec: 0.08         # 轻微节流，防止触发每分钟请求上限
+      cache_file: "cache/token_counts_gemini35.json"

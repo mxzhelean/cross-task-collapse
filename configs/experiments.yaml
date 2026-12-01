@@ -1,0 +1,48 @@
+# ==============================================================================
+# Experiment Matrix, Vocabulary Buckets & Confounder Controls
+# ==============================================================================
+
+experiment_meta:
+  exp_id: "gemini35_attractor_v1"
+  seed: 42
+  num_samples: 100                  # 每个条件下的基准测试样本数 N
+
+vocab_audit:
+  output_dir: "data/vocab"
+  seed_entities_file: "data/vocab/seed_domain_entities.json"
+  nonce_1tok_file: "data/vocab/nonce_1tok.json"
+  nonce_2tok_file: "data/vocab/nonce_2tok.json"
+  entities_aligned_file: "data/vocab/entities_aligned.json"
+
+  # Regime A (Pure Synthetic) 伪词硬控分桶
+  nonce_settings:
+    buckets: [1, 2]                 # 严格限定 1-token 与 2-token 两个独立词池
+    target_per_bucket: 400          # 每个分桶审计通过的目标伪词数量
+    max_generation_attempts: 15000
+
+  # Regime B & C (Semi-Synthetic & Natural Language) 学科实体分桶
+  entity_settings:
+    buckets: [2, 3]                 # 保留 2-token（可与 Synthetic 2-tok 严格等长对照）与 3-token 桶
+    min_per_domain_bucket: 10       # 每个学科在每个分桶下至少保留的可用实体数
+
+  # 上下文边界与 BPE 粘连审计规则
+  boundary_checks:
+    enforce_leading_space_symmetry: true   # count("X") == count(" X")
+    enforce_symbol_isolation: true         # count("X>") == count("X") + count(">"), "[X" 同理
+    enforce_nl_punctuation_symmetry: true  # count(" X,") == count(" X.") == count(" X") + 1
+
+graph_topology:
+  num_few_shot: 3                   # 前置 Few-shot 示例数量
+  num_parallel_paths: 3             # 根节点 A 分叉出的等价 2-hop 路径数
+  num_distractors: 2                # 无关孤立干扰边数量（统一为 6+2=8 条边）
+  disjoint_vocab: true              # 强制 Few-shot 与 Test Query 零词表/零学科重叠
+
+confounder_control:
+  # balanced_1_1_1: 3条示例分别选择第1、第2、第3条 A>* 出边
+  # skewed_0_3_0:   对照实验，3条示例全部选择第2条 A>* 出边
+  branch_balance_mode: "balanced_1_1_1"
+  distractor_type: "disconnected"   # disconnected | connected_dead_end
+
+permutation:
+  permute_few_shot_order: true      # 示例间排列控制（6种全排列采样）
+  permute_internal_edges: true      # 样本内部 8 条边平衡拉丁方/随机对称置换

@@ -1,0 +1,18 @@
+# ==============================================================================
+# Runtime, Logging & Deterministic Cache Configuration
+# ==============================================================================
+
+runtime:
+  logs_dir: "logs"                  # 每次运行生成独立子目录: logs/run_<timestamp>_<exp_id>/
+  cache_dir: "cache"                # 本地不可变 API 响应缓存目录
+  use_cache: true                   # 断点续跑与确定性缓存开关
+  console_level: "INFO"             # 控制台输出级别: DEBUG | INFO | WARNING | ERROR
+  file_level: "DEBUG"               # run.log 完整文本日志级别
+  use_color: true                   # 控制台级别标签高亮
+  capture_git_state: true           # 在 manifest.json 中记录当前 Git Commit 与脏工作区状态
+  strict_audit_mode: false          # 若为 true，遇到数据/Tokenizer 审计异常直接抛出异常中断
+
+thresholds:
+  max_api_error_rate: 0.05          # API 请求失败率超过 5% 时在收尾阶段触发告警
+  max_noise_rate: 0.15              # 样本落入 Shortcut/Noise 簇比例过高时触发告警
+  warn_on_logprobs_miss: true       # 支持 logprobs 的接口在分叉位未返回有效候选时记录告警
